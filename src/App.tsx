@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { PuzzleBoard } from "./components/PuzzleBoard";
 import { Button } from "@/components/ui/button";
+import { GlassTitle } from "./components/GlassTitle";
 
 // Define TypeScript types for clarity
 type GameState = "idle" | "shuffling" | "solving" | "animating" | "solved";
@@ -125,7 +126,7 @@ function App() {
   return (
     <main className="flex w-full max-w-[min(92vw,30rem)] flex-col gap-5 sm:gap-7">
         <header className="text-center">
-          <h1 className="game-title">8&#8209;Puzzle</h1>
+          <GlassTitle text="8-Puzzle" />
           <p className={gameState === 'solved' ? "status status-win" : "status"}>
             {gameState === 'solved' ? "🎉 Congratulations!" : "Tap a tile next to the gap to slide it."}
           </p>
@@ -144,7 +145,7 @@ function App() {
             <Button
               onClick={handleSolve}
               disabled={gameState !== "idle" && gameState !== "solved"}
-              className="glossy-btn glossy-btn-primary"
+              className={gameState === "solved" ? "glossy-btn glossy-btn-solved" : "glossy-btn glossy-btn-primary"}
             >
               {/* Dynamic Button Text */}
               {gameState === "solving" && "Solving..."}

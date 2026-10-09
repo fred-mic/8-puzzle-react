@@ -12,6 +12,20 @@ export function PuzzleBoard({ board, onTileClick, isSolved }: PuzzleBoardProps) 
   const boardRef = useRef<HTMLDivElement>(null);
   const tileRefs = useRef<(HTMLDivElement | null)[]>([]);
 
+  // Number of the tile that should keep focus after it moves
+  const pendingFocusNum = useRef<number | null>(null);
+
+  useEffect(() => {
+    const num = pendingFocusNum.current;
+    if (num === null) return;
+    pendingFocusNum.current = null;
+    const newIndex = board.indexOf(num);
+    if (newIndex !== -1) {
+      setFocusedIndex(newIndex);
+      tileRefs.current[newIndex]?.focus();
+    }
+  }, [board]);
+
   // Initialize tile refs array
   useEffect(() => {
     tileRefs.current = tileRefs.current.slice(0, board.length);
@@ -43,7 +57,7 @@ export function PuzzleBoard({ board, onTileClick, isSolved }: PuzzleBoardProps) 
         break;
       case 'Enter':
         event.preventDefault();
-        onTileClick(focusedIndex);
+        handleTileClick(focusedIndex);
         return;
       case 'Tab':
         // Let default tab behavior handle focus
@@ -61,6 +75,12 @@ export function PuzzleBoard({ board, onTileClick, isSolved }: PuzzleBoardProps) 
   // Handle tile click
   const handleTileClick = (index: number) => {
     setFocusedIndex(index);
+    // Only track focus for valid moves (tile adjacent to the empty slot)
+    const emptyIndex = board.indexOf(0);
+    const adjacent =
+      Math.abs(Math.floor(index / 3) - Math.floor(emptyIndex / 3)) +
+        Math.abs((index % 3) - (emptyIndex % 3)) === 1;
+    if (adjacent) pendingFocusNum.current = board[index];
     onTileClick(index);
   };
 
