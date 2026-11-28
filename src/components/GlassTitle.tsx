@@ -3,64 +3,117 @@ interface GlassTitleProps {
 }
 
 /**
- * Neon-green glass-tube title rendered as SVG so the lighting filter
- * (bevel + specular highlights) works consistently in every browser.
+ * 3D extruded neon arcade marquee rendered as SVG so the layered bevel depth
+ * and luminous neon bloom stay crisp across every browser and viewport size.
  */
 export function GlassTitle({ text }: GlassTitleProps) {
+  const displayText = text.toUpperCase();
+
   return (
     <h1 className="glass-title" aria-label={text}>
-      <svg viewBox="0 0 560 150" role="img" aria-hidden="true" focusable="false">
+      <svg viewBox="0 0 640 124" role="img" aria-hidden="true" focusable="false">
         <defs>
-          {/* Glass body: bright neon core fading to deep green toward the rim */}
-          <linearGradient id="glass-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" style={{ stopColor: "var(--c1)" }} stopOpacity="0.95" />
-            <stop offset="35%" style={{ stopColor: "var(--c1)" }} stopOpacity="0.75" />
-            <stop offset="65%" style={{ stopColor: "var(--c2)" }} stopOpacity="0.7" />
-            <stop offset="100%" style={{ stopColor: "var(--c1)" }} stopOpacity="0.9" />
+          {/* Neon face gradient: bright cyan-white core to electric cyan & violet edge */}
+          <linearGradient id="neon-title-face" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f0ffff" />
+            <stop offset="32%" stopColor="#67f8ff" />
+            <stop offset="72%" stopColor="#00e5ff" />
+            <stop offset="100%" stopColor="#7c5cff" />
           </linearGradient>
 
-          <filter id="glass-neon" x="-20%" y="-40%" width="140%" height="180%">
-            {/* Rounded height map of the letters */}
-            <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="bump" />
+          {/* Neon outer frame rim stroke */}
+          <linearGradient id="neon-title-stroke" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset="50%" stopColor="#00f5ff" />
+            <stop offset="100%" stopColor="#ff2bd6" />
+          </linearGradient>
 
-            {/* Sharp specular highlights (the glossy streaks) */}
-            <feSpecularLighting in="bump" surfaceScale="7" specularConstant="1.3"
-              specularExponent="38" lightingColor="#ffffff" result="spec">
-              <feDistantLight azimuth="235" elevation="48" />
-            </feSpecularLighting>
-            <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn" />
+          {/* Horizontal cyber rail accents */}
+          <linearGradient id="rail-left" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#00f5ff" stopOpacity="0" />
+            <stop offset="100%" stopColor="#00f5ff" stopOpacity="0.9" />
+          </linearGradient>
+          <linearGradient id="rail-right" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#ff2bd6" stopOpacity="0.9" />
+            <stop offset="100%" stopColor="#ff2bd6" stopOpacity="0" />
+          </linearGradient>
 
-            {/* Dark glass rim: outline minus an eroded inner shape */}
-            <feMorphology in="SourceAlpha" operator="erode" radius="2.2" result="inner" />
-            <feComposite in="SourceAlpha" in2="inner" operator="out" result="rimMask" />
-            <feFlood style={{ floodColor: "var(--c3)" }} floodOpacity="0.95" />
-            <feComposite in2="rimMask" operator="in" result="rim" />
-
-            {/* Inner refraction shadow along the lower edge */}
-            <feOffset in="bump" dx="0" dy="-3" result="bumpUp" />
-            <feComposite in="SourceAlpha" in2="bumpUp" operator="out" result="lowerEdge" />
-            <feFlood style={{ floodColor: "var(--c3)" }} floodOpacity="0.85" />
-            <feComposite in2="lowerEdge" operator="in" result="innerShade" />
-
+          {/* Clean multi-pass neon glow filter */}
+          <filter id="neon-marquee-glow" x="-15%" y="-35%" width="130%" height="170%">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="tightGlow" />
+            <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="wideGlow" />
+            <feColorMatrix
+              in="wideGlow"
+              type="matrix"
+              values="0 0 0 0 0
+                      0 0.9 0 0 0.05
+                      0 0 1 0 0.1
+                      0 0 0 0.65 0"
+              result="cyanBloom"
+            />
             <feMerge>
+              <feMergeNode in="cyanBloom" />
+              <feMergeNode in="tightGlow" />
               <feMergeNode in="SourceGraphic" />
-              <feMergeNode in="innerShade" />
-              <feMergeNode in="rim" />
-              <feMergeNode in="specIn" />
             </feMerge>
           </filter>
         </defs>
 
+        {/* Subtle arcade marquee side accent rails */}
+        <line x1="12" y1="62" x2="64" y2="62" stroke="url(#rail-left)" strokeWidth="2" />
+        <polygon points="74,62 68,57 62,62 68,67" fill="#00f5ff" opacity="0.95" />
+        <line x1="576" y1="62" x2="628" y2="62" stroke="url(#rail-right)" strokeWidth="2" />
+        <polygon points="566,62 572,57 578,62 572,67" fill="#ff2bd6" opacity="0.95" />
+
+        {/* Stepped 3D extrusion layers (deepest to nearest) */}
         <text
           x="50%"
-          y="52%"
+          y="53%"
+          dx="0"
+          dy="10"
           textAnchor="middle"
           dominantBaseline="middle"
-          className="glass-title-text"
-          fill="url(#glass-fill)"
-          filter="url(#glass-neon)"
+          className="glass-title-text glass-title-extrude-far"
         >
-          {text}
+          {displayText}
+        </text>
+        <text
+          x="50%"
+          y="53%"
+          dx="0"
+          dy="6.5"
+          textAnchor="middle"
+          dominantBaseline="middle"
+          className="glass-title-text glass-title-extrude-mid"
+        >
+          {displayText}
+        </text>
+        <text
+          x="50%"
+          y="53%"
+          dx="0"
+          dy="3"
+          textAnchor="middle"
+          dominantBaseline="middle"
+          className="glass-title-text glass-title-extrude-near"
+        >
+          {displayText}
+        </text>
+
+        {/* Glowing neon front face */}
+        <text
+          x="50%"
+          y="53%"
+          textAnchor="middle"
+          dominantBaseline="middle"
+          className="glass-title-text glass-title-face"
+          fill="url(#neon-title-face)"
+          stroke="url(#neon-title-stroke)"
+          strokeWidth="1.6"
+          paintOrder="stroke fill"
+          filter="url(#neon-marquee-glow)"
+        >
+          {displayText}
         </text>
       </svg>
     </h1>

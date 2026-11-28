@@ -7,6 +7,8 @@ interface PuzzleBoardProps {
   isSolved: boolean;
 }
 
+const SOCKET_INDICES = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+
 export function PuzzleBoard({ board, onTileClick, isSolved }: PuzzleBoardProps) {
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null);
   const boardRef = useRef<HTMLDivElement>(null);
@@ -101,24 +103,46 @@ export function PuzzleBoard({ board, onTileClick, isSolved }: PuzzleBoardProps) 
   };
 
   return (
-    <div 
+    <div
       ref={boardRef}
-      className="board-3d grid w-full grid-cols-3 gap-2 p-2 sm:gap-3 sm:p-3"
+      data-solved={isSolved ? "true" : "false"}
+      className="board-3d w-full p-3 sm:p-4"
       onKeyDown={handleKeyDown}
       onFocus={handleBoardFocus}
       tabIndex={0}
     >
-      {board.map((num, index) => (
-        <Tile
-          key={index}
-          ref={(el) => { tileRefs.current[index] = el; }}
-          num={num}
-          onClick={() => handleTileClick(index)}
-          onFocus={() => handleTileFocus(index)}
-          isSolved={isSolved}
-          isFocused={focusedIndex === index}
-        />
-      ))}
+      {/* Decorative 3D chassis corner pins */}
+      <span className="chassis-bolt chassis-bolt-tl" aria-hidden="true" />
+      <span className="chassis-bolt chassis-bolt-tr" aria-hidden="true" />
+      <span className="chassis-bolt chassis-bolt-bl" aria-hidden="true" />
+      <span className="chassis-bolt chassis-bolt-br" aria-hidden="true" />
+
+      <div className="board-well relative rounded-xl p-2 sm:p-2.5">
+        {/* Static recessed 3D socket bays revealed beneath the empty slot */}
+        <div
+          className="board-sockets pointer-events-none absolute inset-0 grid grid-cols-3 gap-2.5 p-2 sm:gap-3.5 sm:p-2.5"
+          aria-hidden="true"
+        >
+          {SOCKET_INDICES.map((slot) => (
+            <div key={slot} className="board-socket aspect-square" />
+          ))}
+        </div>
+
+        {/* Active 3x3 puzzle tile grid */}
+        <div className="board-grid relative z-10 grid w-full grid-cols-3 gap-2.5 sm:gap-3.5">
+          {board.map((num, index) => (
+            <Tile
+              key={index}
+              ref={(el) => { tileRefs.current[index] = el; }}
+              num={num}
+              onClick={() => handleTileClick(index)}
+              onFocus={() => handleTileFocus(index)}
+              isSolved={isSolved}
+              isFocused={focusedIndex === index}
+            />
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

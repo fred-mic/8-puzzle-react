@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { Sparkles, Cpu, Check, RotateCcw } from "lucide-react";
 import { PuzzleBoard } from "./components/PuzzleBoard";
 import { Button } from "@/components/ui/button";
 import { GlassTitle } from "./components/GlassTitle";
@@ -122,31 +123,61 @@ function App() {
     }
   }, [gameState, solutionPath, animationStep]);
 
+  const isBusy = gameState === "solving" || gameState === "animating";
 
   return (
-    <main className="flex w-full max-w-[min(92vw,30rem)] flex-col gap-5 sm:gap-7">
-        <header className="text-center">
+    <>
+      {/* Static 3D perspective neon arena floor */}
+      <div className="arcade-scene" aria-hidden="true">
+        <div className="arcade-horizon" />
+        <div className="arcade-grid-floor" />
+      </div>
+
+      <main className="game-shell relative z-10 flex w-full max-w-[min(92vw,30rem)] flex-col gap-5 sm:gap-6">
+        <header className="enter-header text-center">
           <GlassTitle text="8-Puzzle" />
-          <p className={gameState === 'solved' ? "status status-win" : "status"}>
-            {gameState === 'solved' ? "🎉 Congratulations!" : "Tap a tile next to the gap to slide it."}
-          </p>
+          <div className="hud-status-wrap">
+            <p
+              key={gameState === "solved" ? "solved" : isBusy ? "busy" : "idle"}
+              data-state={gameState}
+              className={gameState === "solved" ? "hud-status status status-win" : "hud-status status"}
+            >
+              <span className="hud-led" aria-hidden="true" />
+              <span>
+                {gameState === "solved" ? "🎉 Congratulations!" : "Tap a tile next to the gap to slide it."}
+              </span>
+            </p>
+          </div>
         </header>
-        {/* The Puzzle Board */}
-        <div className="board-stage relative w-full">
-          <PuzzleBoard 
-            board={board} 
+
+        {/* The 3D Neon Puzzle Board */}
+        <div
+          className="board-stage enter-board relative w-full"
+          data-solved={gameState === "solved" ? "true" : "false"}
+        >
+          <PuzzleBoard
+            board={board}
             onTileClick={handleTileClick}
-            isSolved={gameState === 'solved'}
+            isSolved={gameState === "solved"}
           />
+          <div className="board-underglow" aria-hidden="true" />
         </div>
 
-        <div className="relative w-full p-1">
-          <div className="flex items-center justify-center gap-3 sm:gap-4">
+        {/* 3D Arcade Control Dock */}
+        <div className="control-dock enter-controls relative w-full">
+          <div className="flex items-center justify-center gap-3.5 sm:gap-4">
             <Button
               onClick={handleSolve}
               disabled={gameState !== "idle" && gameState !== "solved"}
-              className={gameState === "solved" ? "glossy-btn glossy-btn-solved" : "glossy-btn glossy-btn-primary"}
+              className={gameState === "solved" ? "neon-btn neon-btn-solved" : "neon-btn neon-btn-primary"}
             >
+              {isBusy ? (
+                <Cpu className="size-4" aria-hidden="true" />
+              ) : gameState === "solved" ? (
+                <Check className="size-4" aria-hidden="true" />
+              ) : (
+                <Sparkles className="size-4" aria-hidden="true" />
+              )}
               {/* Dynamic Button Text */}
               {gameState === "solving" && "Solving..."}
               {gameState === "animating" && "Solving..."}
@@ -158,13 +189,15 @@ function App() {
               onClick={shuffleBoard}
               disabled={gameState === "animating" || gameState === "solving"}
               variant="secondary"
-              className="glossy-btn glossy-btn-secondary"
+              className="neon-btn neon-btn-secondary"
             >
+              <RotateCcw className="size-4" aria-hidden="true" />
               New Game
             </Button>
           </div>
         </div>
-    </main>
+      </main>
+    </>
   );
 }
 
